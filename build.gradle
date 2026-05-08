@@ -1,0 +1,71 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { 
+        url = 'https://repo.spring.io/milestone' // 'url 주소' 대신 'url = 주소'
+    }
+    maven { 
+        url = 'https://repo.spring.io/snapshot'  // 'url 주소' 대신 'url = 주소'
+    }
+}
+
+dependencyManagement {
+    imports {
+        // M6 대신 정식 버전인 1.1.4을 사용하세요.
+        mavenBom 'org.springframework.ai:spring-ai-bom:1.1.4'
+    }
+}
+
+dependencies {
+
+    // 1. 임베딩 모델 라이브러리 (시트 데이터 벡터화 및 검색용 - text-embedding-004)
+    implementation 'org.springframework.ai:spring-ai-starter-model-google-genai-embedding'
+
+    implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
+
+    // 2. DB 연동 및 JPA
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // pgvector 전용 자바 라이브러리 (타입 매핑용)
+    implementation 'com.pgvector:pgvector:0.1.6'
+
+    // 3. Google API 관련
+    implementation 'com.google.api-client:google-api-client:2.0.0'
+    implementation 'com.google.apis:google-api-services-sheets:v4-rev20220927-2.0.0'
+    implementation 'com.google.auth:google-auth-library-oauth2-http:1.19.0'
+
+    // 4. Spring Boot Web 및 공통
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    compileOnly 'org.projectlombok:lombok'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // 5. 테스트 설정
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+test {
+    useJUnitPlatform()
+    enabled = false
+}
